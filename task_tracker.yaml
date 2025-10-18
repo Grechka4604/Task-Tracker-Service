@@ -1,0 +1,445 @@
+openapi: 3.0.3
+info:
+  title: Task tracker
+  version: 1.0.0
+  description: Сервис для управления задачами сотрудников камапнии
+servers:
+  - url: https://localhost/api/v1.0
+    description: localhost
+paths:
+  /tasks:
+    get:
+      operationId: GetTasks
+      summary: Получить список задач
+      tags:
+        - Tasks
+      parameters:
+        - in: query
+          name: ids
+          required: false
+          schema:
+            type: array
+            example: [12]
+          description: Массив ID задач
+        
+        - in: query
+          name: task_owner_id
+          required: false
+          schema:
+            type: integer
+            example: 45
+          description: ID создателя задачи
+        
+        - in: query
+          name: task_executor_id
+          required: false
+          schema:
+            type: integer
+            example: 44
+          description: ID исполнителя задач
+
+        - in: query
+          name: task_status
+          required: false
+          schema:
+            $ref: '#/components/schemas/TaskStatus'
+          description: Статус задачи
+
+        - in: query
+          name: date_from
+          required: false
+          schema:
+            type: string
+            format: date-time
+            example: 2025-10-17T14:32:00Z
+          description: Начало диапазона по дате создания задач
+
+        - in: query
+          name: date_to
+          required: false
+          schema:
+            type: string
+            format: date-time
+            example: 2025-10-17T14:32:00Z
+          description: Конец диапазона по дате создания задач
+
+        - in: query
+          name: page
+          description: Номер страницы (начиная с 1)
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+            example: 1
+        - in: query
+          name: limit
+          description: Количество элементов на страницу
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+            example: 20
+
+      responses:
+        '200':
+          description: Задачи получены
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginationTasks'
+        '401':
+          description: Неавторизован
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Нет прав
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Ресурс не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Внутренняя ошибка сервера
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    post:
+      operationId: CreateTask
+      summary: Создание новых задач
+      tags:
+        - Tasks
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskInput'
+      responses:
+        '200':
+          description: Успешно сохранено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessTask'
+        '401':
+          description: Неавторизован
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Нет прав
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Ресурс не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Внутренняя ошибка сервера
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+
+  /tasks/{id}:
+    get:
+      operationId: GetTaskByID
+      summary: Получение задачи по ID
+      tags:
+        - Tasks
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+            example: 1
+          description: ID задачи
+      responses:
+        '200':
+          description: Данные получены
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '401':
+          description: Неавторизован
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Нет прав
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Ресурс не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Внутренняя ошибка сервера
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    patch:
+      operationId: UpdateTaskByID
+      summary: Обновление задачи по ID
+      tags:
+        - Tasks
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskUpdate'
+      responses:
+        '200':
+          description: Данные успешно сохранены
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessTask'
+        '401':
+          description: Неавторизован
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Нет прав
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Ресурс не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Внутренняя ошибка сервера
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      operationId: DeleteTaskByID
+      summary: Удаление задачи по ID
+      tags:
+        - Tasks
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+            example: 1
+          description: ID задачи
+      responses:
+        '200':
+          description: Данные успешно удалены
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessTask'
+        '401':
+          description: Неавторизован
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Нет прав
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Ресурс не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Внутренняя ошибка сервера
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+components:
+  schemas:
+    Task:
+      type: object
+      required: [id, title, task_owner]
+      properties:
+        id:
+          type: integer
+          example: 123
+        title:
+          type: string
+          example: Выгрузить ежеквартальный отчёт
+        task_owner:
+          $ref: '#/components/schemas/User'
+        task_executor:
+          $ref: '#/components/schemas/User'
+        description:
+          type: string
+          example: 'Будь умничкой'
+        status:
+          $ref: '#/components/schemas/TaskStatus'
+        created_at:
+          type: string
+          format: date-time
+          example: 2025-10-17T14:32:00Z
+        updated_at:
+          type: string
+          format: date-time
+          example: 2025-10-17T14:32:00Z
+    User:
+      type: object
+      required: [id, name, email]
+      properties:
+        id:
+          type: integer
+          example: 45
+        email:
+          type: string
+          format: email
+          example: ivanov@mail.com
+        name:
+          type: string
+          example: Иван
+        surname:
+          type: string
+          example: Соколов
+        post:
+          type: string
+          example: Финансовый директор
+    TaskInput:
+      type: object
+      required: [title, task_owner_id]
+      properties:
+        title:
+          type: string
+          example: Выгрузить ежеквартальный отчёт
+        description:
+          type: string
+          example: Делаем красиво
+        status:
+          $ref: '#/components/schemas/TaskStatus'
+        task_owner_id:
+          type: integer
+          example: 45
+        task_executor_id:
+          type: integer
+          example: 45
+    TaskStatus:
+      type: string
+      enum: [NEW, IN_PROGRESS, DONE]
+      example: NEW
+    TaskUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        title:
+          type: string
+          example: Выгрузить ежеквартальный отчёт
+        task_executor:
+          $ref: '#/components/schemas/User'
+        description:
+          type: string
+          example: 'Будь умничкой'
+        status:
+          $ref: '#/components/schemas/TaskStatus'
+    Error:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          description: Уникальный код ошибки для программной обработки
+          example: NOT_FOUND
+        message:
+          type: string
+          description: Человекочитаемое описание ошибки
+          example: Ресурс не найден
+    PaginationMeta:
+      type: object
+      required: [page, limit, totalPages, totalItems]
+      properties:
+        page:
+          type: integer
+          description: Номер текущей страницы
+          example: 2
+        limit:
+          type: integer
+          description: Количество элементов на страницу
+          example: 20
+        totalPages:
+          type: integer
+          description: Общее количество страниц
+          example: 5
+        totalItems:
+          type: integer
+          description: Общее количество элементов
+          example: 100
+    PaginationTasks:
+      type: object
+      required: [meta, items]
+      properties:
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Task'
+    SuccessTask:
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: integer
+          description: ID задачи
+          example: 1
